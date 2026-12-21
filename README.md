@@ -48,6 +48,7 @@ flowchart TB
 | Script Include | [`CABAgendaBuilder`](src/script_includes/CABAgendaBuilder.js) | Builds next week's agenda, ordered by risk then start date |
 | Scheduled Job | [`Weekly CAB Agenda`](src/scheduled_jobs/weekly_cab_agenda.js) | Runs every Thursday at 14:00 for the following week |
 | Event + Notification | `change.cab.agenda` | Emails the HTML agenda to the CAB group |
+| Fix Script | [`CAB setup`](src/fix_scripts/setup_cab_group_and_window.js) | Creates the CAB group and the weekend maintenance window, and sets the properties |
 | System Properties | `x.change.*` | Weights, thresholds, maintenance schedule – see [docs/risk-model.md](docs/risk-model.md) |
 
 ## 📊 Risk model
@@ -62,13 +63,19 @@ flowchart TB
 **Score ≥ 60 → High · 30–59 → Moderate · < 30 → Low.** The breakdown is written to work notes, for example:
 `Risk 65 (High): criticality 40, failed changes 20, outside window 0, services 5`
 
-## 🚀 Setup on a PDI
+## 📦 Install
 
-1. Create the Script Includes, Business Rule and Scheduled Job from `src/`.
-2. Create a **Maintenance Window** schedule (`cmn_schedule`), e.g. Sat–Sun 00:00–06:00, and put its sys_id in `x.change.maintenance_schedule`.
-3. Register the event `change.cab.agenda` and create a notification on it whose body is `${event.parm1}`.
-4. If the CAB Workbench plugin (`com.snc.change_management.cab`) is active, agenda items are also created on `cab_meeting`. Otherwise only the email is sent.
-5. Run [`src/fix_scripts/seed_demo_changes.js`](src/fix_scripts/seed_demo_changes.js) to create sample changes, including a failed history and a conflict.
+**Option 1 – Update set (recommended)**
+1. Download the XML from [`update-set/`](update-set).
+2. In your instance: **System Update Sets ▸ Retrieved Update Sets ▸ Import Update Set from XML**, then **Preview** and **Commit**.
+3. Run the Fix Script **CAB setup – group, maintenance window, properties**. It creates the CAB group and the weekend *Change Maintenance Window* schedule, and points the properties at them.
+4. Run the Fix Script **Seed demo changes** to create sample changes, including a failed history and a schedule conflict.
+
+The update set contains the Script Includes, Business Rule, scheduled job, system properties, Fix Scripts, and the `change.cab.agenda` event with its notification.
+
+**Option 2 – Build from source:** create the records listed under *Components* using the code in [`src/`](src). Configuration is in [docs/risk-model.md](docs/risk-model.md).
+
+If the CAB Workbench plugin (`com.snc.change_management.cab`) is active, agenda items are also created on `cab_meeting`. Otherwise only the email is sent.
 
 ## ✅ Testing
 
