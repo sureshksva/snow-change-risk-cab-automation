@@ -22,11 +22,15 @@ CABAgendaBuilder.prototype = {
             return 0;
         }
 
-        if (GlideTableDescriptor.isValid('cab_meeting')) {
+        if (gs.tableExists('cab_meeting')) {
             this._createWorkbenchMeeting(changes, from);
         }
 
-        gs.eventQueue('change.cab.agenda', null, this._html(changes, from, to), this.cabGroup);
+        // The first change on the agenda carries the event, so the notification
+        // on change_request fires. parm1 holds the full HTML agenda.
+        var first = new GlideRecord('change_request');
+        first.get(changes[0].sys_id);
+        gs.eventQueue('change.cab.agenda', first, this._html(changes, from, to), this.cabGroup);
         return changes.length;
     },
 
